@@ -170,11 +170,14 @@ main.container {
 }
 
 .card {
-  flex: 1 1 260px;
   padding: 16px;
   border: 1px solid #cccccc;
   border-radius: 3px;
   background-color: #ffffff;
+}
+
+.features .card {
+  flex: 1 1 260px;
 }
 
 .card h2 {
@@ -614,5 +617,75 @@ section[id] h2 {
   .form textarea,
   .form input[type="file"] {
     font-size: 16px;
+  }
+}
+
+@media (max-width: 760px) {
+  .table-wrap {
+    border: none;
+    background-color: transparent;
+    overflow-x: visible;
+  }
+
+  .data-table {
+    min-width: 0;
+  }
+
+  .data-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .data-table,
+  .data-table tbody,
+  .data-table tr,
+  .data-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .data-table tr {
+    margin-bottom: 12px;
+    padding: 6px 12px;
+    border: 1px solid #cccccc;
+    border-radius: 3px;
+    background-color: #ffffff;
+  }
+
+  .data-table tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .data-table td {
+    position: relative;
+    min-height: 30px;
+    padding: 6px 0 6px 42%;
+    border-bottom: 1px solid #eeeeee;
+  }
+
+  .data-table td:last-child {
+    border-bottom: none;
+  }
+
+  .data-table td::before {
+    content: attr(data-label);
+    position: absolute;
+    top: 6px;
+    left: 0;
+    width: 38%;
+    color: #555555;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .data-table td form {
+    display: inline;
   }
 }

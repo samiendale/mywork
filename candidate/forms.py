@@ -18,8 +18,6 @@ def validate_resume_file(resume):
         raise ValidationError("Resume must be a PDF, DOC or DOCX file.")
     if resume.size > MAX_RESUME_SIZE:
         raise ValidationError("Resume must be 5 MB or smaller.")
-    if resume.size == 0:
-        raise ValidationError("The uploaded resume file is empty.")
 
 
 class ApplicationForm(forms.ModelForm):

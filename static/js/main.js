@@ -154,7 +154,7 @@ function setupApplyFormValidation() {
     if (!allowed) {
       resume.setCustomValidity("Resume must be a PDF, DOC or DOCX file.");
     } else if (file.size === 0) {
-      resume.setCustomValidity("The uploaded resume file is empty.");
+      resume.setCustomValidity("The submitted file is empty.");
     } else if (file.size > maxResumeSize) {
       resume.setCustomValidity("Resume must be 5 MB or smaller.");
     }

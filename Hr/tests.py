@@ -3,6 +3,7 @@ import tempfile
 from datetime import timedelta
 
 from django.contrib.auth.models import User
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -12,6 +13,7 @@ from candidate.models import Application
 from Hr.models import HrProfile, Job
 
 PASSWORD = "BlueHorseRunning42!"
+PDF_BYTES = b"%PDF-1.4\n% MyWork test resume\n%%EOF\n"
 
 
 class HRJobCRUDTests(TestCase):
@@ -166,3 +168,237 @@ class SeedDataTests(TestCase):
         )
         for job in Job.objects.all():
             self.assertEqual(job.apply_count, job.applications.count())
+
+
+class ApplicantManagementTests(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.media_root = tempfile.mkdtemp()
+        cls.media_override = override_settings(MEDIA_ROOT=cls.media_root)
+        cls.media_override.enable()
+        try:
+            super().setUpClass()
+        except Exception:
+            cls.media_override.disable()
+            shutil.rmtree(cls.media_root, ignore_errors=True)
+            raise
+        cls.addClassCleanup(shutil.rmtree, cls.media_root, True)
+        cls.addClassCleanup(cls.media_override.disable)
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.hr1 = User.objects.create_user(username="hr1", password=PASSWORD)
+        HrProfile.objects.create(user=cls.hr1, company="Acme Ltd")
+        cls.hr2 = User.objects.create_user(username="hr2", password=PASSWORD)
+        HrProfile.objects.create(user=cls.hr2, company="Other Co")
+        cls.candidate1 = User.objects.create_user(
+            username="cand1", email="cand1@example.com", password=PASSWORD
+        )
+        cls.candidate2 = User.objects.create_user(
+            username="cand2", email="cand2@example.com", password=PASSWORD
+        )
+        cls.job1 = Job.objects.create(
+            hr=cls.hr1,
+            title="Backend Developer",
+            company="Acme Ltd",
+            location="Remote",
+            salary_low=30000,
+            salary_high=50000,
+            deadline=timezone.localdate() + timedelta(days=10),
+            description="Build and maintain web applications with Django.",
+        )
+        cls.job2 = Job.objects.create(
+            hr=cls.hr2,
+            title="Designer",
+            company="Other Co",
+            location="Addis Ababa",
+            salary_low=20000,
+            salary_high=35000,
+            deadline=timezone.localdate() + timedelta(days=10),
+            description="Design things.",
+        )
+        cls.application1 = Application.objects.create(
+            candidate=cls.candidate1,
+            job=cls.job1,
+            passing_year=2024,
+            years_experience=2,
+            resume=SimpleUploadedFile(
+                "candidate1_resume.pdf", PDF_BYTES, content_type="application/pdf"
+            ),
+            status=Application.STATUS_PENDING,
+        )
+        cls.application2 = Application.objects.create(
+            candidate=cls.candidate2,
+            job=cls.job1,
+            passing_year=2021,
+            years_experience=5,
+            resume="resumes/candidate2_resume.pdf",
+            status=Application.STATUS_SELECTED,
+        )
+        cls.other_application = Application.objects.create(
+            candidate=cls.candidate1,
+            job=cls.job2,
+            passing_year=2024,
+            years_experience=2,
+            resume="resumes/candidate1_other.pdf",
+            status=Application.STATUS_PENDING,
+        )
+
+    def setUp(self):
+        self.client.force_login(self.hr1)
+
+    def test_hr_sees_applicants_for_own_job(self):
+        response = self.client.get(reverse("Hr:job_applicants", args=[self.job1.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Backend Developer")
+        self.assertContains(response, "cand1")
+        self.assertContains(response, "cand2")
+        self.assertContains(response, "Download resume")
+        self.assertContains(response, "Select")
+        self.assertContains(response, "Remove")
+        self.assertEqual(
+            response.context["summary"],
+            {"total": 2, "pending": 1, "selected": 1, "rejected": 0},
+        )
+        application_ids = {
+            application.pk for application in response.context["applications"]
+        }
+        self.assertEqual(
+            application_ids, {self.application1.pk, self.application2.pk}
+        )
+
+    def test_applicants_page_shows_empty_state(self):
+        empty_job = Job.objects.create(
+            hr=self.hr1,
+            title="Empty Role",
+            company="Acme Ltd",
+            location="Remote",
+            salary_low=1000,
+            salary_high=2000,
+            deadline=timezone.localdate() + timedelta(days=3),
+            description="No applicants yet.",
+        )
+        response = self.client.get(
+            reverse("Hr:job_applicants", args=[empty_job.pk])
+        )
+        self.assertContains(response, "No applications for this job yet.")
+
+    def test_hr_cannot_view_another_hrs_applicants(self):
+        response = self.client.get(reverse("Hr:job_applicants", args=[self.job2.pk]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_hr_can_download_resume_for_own_job(self):
+        response = self.client.get(
+            reverse("Hr:download_resume", args=[self.application1.pk])
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/pdf")
+        self.assertIn("attachment", response["Content-Disposition"])
+        self.assertIn("candidate1_resume.pdf", response["Content-Disposition"])
+        self.assertEqual(b"".join(response.streaming_content), PDF_BYTES)
+
+    def test_hr_cannot_download_resume_for_another_hrs_job(self):
+        response = self.client.get(
+            reverse("Hr:download_resume", args=[self.other_application.pk])
+        )
+        self.assertEqual(response.status_code, 404)
+
+    def test_download_missing_resume_file_redirects_with_error(self):
+        extra_job = Job.objects.create(
+            hr=self.hr1,
+            title="Missing Resume Role",
+            company="Acme Ltd",
+            location="Remote",
+            salary_low=10000,
+            salary_high=20000,
+            deadline=timezone.localdate() + timedelta(days=5),
+            description="Testing missing resume files.",
+        )
+        broken = Application.objects.create(
+            candidate=self.candidate1,
+            job=extra_job,
+            passing_year=2020,
+            years_experience=3,
+            resume="resumes/missing.pdf",
+        )
+        response = self.client.get(
+            reverse("Hr:download_resume", args=[broken.pk]), follow=True
+        )
+        self.assertRedirects(
+            response, reverse("Hr:job_applicants", args=[extra_job.pk])
+        )
+        self.assertContains(response, "The resume file could not be found on the server.")
+
+    def test_candidate_cannot_download_resume(self):
+        self.client.force_login(self.candidate1)
+        response = self.client.get(
+            reverse("Hr:download_resume", args=[self.application1.pk]), follow=True
+        )
+        self.assertRedirects(response, reverse("candidate:dashboard"))
+
+    def test_hr_can_select_applicant(self):
+        response = self.client.post(
+            reverse("Hr:update_application_status", args=[self.application1.pk]),
+            {"status": Application.STATUS_SELECTED},
+            follow=True,
+        )
+        self.assertRedirects(
+            response, reverse("Hr:job_applicants", args=[self.job1.pk])
+        )
+        self.assertContains(response, "was selected")
+        self.application1.refresh_from_db()
+        self.assertEqual(self.application1.status, Application.STATUS_SELECTED)
+
+    def test_hr_can_remove_applicant(self):
+        response = self.client.post(
+            reverse("Hr:update_application_status", args=[self.application1.pk]),
+            {"status": Application.STATUS_REJECTED},
+            follow=True,
+        )
+        self.assertRedirects(
+            response, reverse("Hr:job_applicants", args=[self.job1.pk])
+        )
+        self.assertContains(response, "was removed")
+        self.application1.refresh_from_db()
+        self.assertEqual(self.application1.status, Application.STATUS_REJECTED)
+
+    def test_invalid_status_is_ignored(self):
+        response = self.client.post(
+            reverse("Hr:update_application_status", args=[self.application1.pk]),
+            {"status": "bogus"},
+            follow=True,
+        )
+        self.assertRedirects(
+            response, reverse("Hr:job_applicants", args=[self.job1.pk])
+        )
+        self.assertContains(response, "not valid")
+        self.application1.refresh_from_db()
+        self.assertEqual(self.application1.status, Application.STATUS_PENDING)
+
+    def test_status_update_requires_post(self):
+        response = self.client.get(
+            reverse("Hr:update_application_status", args=[self.application1.pk])
+        )
+        self.assertEqual(response.status_code, 405)
+        self.application1.refresh_from_db()
+        self.assertEqual(self.application1.status, Application.STATUS_PENDING)
+
+    def test_hr_cannot_update_status_for_another_hrs_job(self):
+        response = self.client.post(
+            reverse("Hr:update_application_status", args=[self.other_application.pk]),
+            {"status": Application.STATUS_SELECTED},
+        )
+        self.assertEqual(response.status_code, 404)
+        self.other_application.refresh_from_db()
+        self.assertEqual(self.other_application.status, Application.STATUS_PENDING)
+
+    def test_candidate_cannot_update_status(self):
+        self.client.force_login(self.candidate1)
+        response = self.client.post(
+            reverse("Hr:update_application_status", args=[self.application1.pk]),
+            {"status": Application.STATUS_SELECTED},
+            follow=True,
+        )
+        self.assertRedirects(response, reverse("candidate:dashboard"))
+        self.application1.refresh_from_db()
+        self.assertEqual(self.application1.status, Application.STATUS_PENDING)
