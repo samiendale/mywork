@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Page not found – MyWork{% endblock %}
+
+{% block content %}
+<section class="error-page">
+  <h1>Page not found</h1>
+  <p>The page you are looking for does not exist or may have been moved.</p>
+  <p><a class="button" href="{% url 'authuser:landing' %}">Go to the home page</a></p>
+</section>
+{% endblock %}

@@ -2,6 +2,7 @@ document.addEventListener("DOMContentLoaded", function () {
   setupLoginModal();
   setupRegistrationValidation();
   setupJobFormValidation();
+  setupApplyFormValidation();
   setupConfirmForms();
 });
 
@@ -117,6 +118,86 @@ function setupJobFormValidation() {
       salaryHigh.setCustomValidity("");
     }
 
+    if (!form.checkValidity()) {
+      event.preventDefault();
+      form.reportValidity();
+    }
+  });
+}
+
+function setupApplyFormValidation() {
+  var form = document.getElementById("apply-form");
+  if (!form) {
+    return;
+  }
+
+  var resume = form.querySelector("#id_resume");
+  var passingYear = form.querySelector("#id_passing_year");
+  var yearsExperience = form.querySelector("#id_years_experience");
+  var allowedExtensions = [".pdf", ".doc", ".docx"];
+  var maxResumeSize = 5 * 1024 * 1024;
+
+  if (!resume) {
+    return;
+  }
+
+  function validateResume() {
+    resume.setCustomValidity("");
+    var file = resume.files[0];
+    if (!file) {
+      return;
+    }
+    var name = file.name.toLowerCase();
+    var allowed = allowedExtensions.some(function (ext) {
+      return name.slice(-ext.length) === ext;
+    });
+    if (!allowed) {
+      resume.setCustomValidity("Resume must be a PDF, DOC or DOCX file.");
+    } else if (file.size === 0) {
+      resume.setCustomValidity("The uploaded resume file is empty.");
+    } else if (file.size > maxResumeSize) {
+      resume.setCustomValidity("Resume must be 5 MB or smaller.");
+    }
+  }
+
+  function validatePassingYear() {
+    if (!passingYear) {
+      return;
+    }
+    passingYear.setCustomValidity("");
+    var currentYear = new Date().getFullYear();
+    var year = Number(passingYear.value);
+    if (passingYear.value && (year < 1950 || year > currentYear)) {
+      passingYear.setCustomValidity(
+        "Passing year must be between 1950 and " + currentYear + "."
+      );
+    }
+  }
+
+  function validateYearsExperience() {
+    if (!yearsExperience) {
+      return;
+    }
+    yearsExperience.setCustomValidity("");
+    if (yearsExperience.value && Number(yearsExperience.value) > 50) {
+      yearsExperience.setCustomValidity(
+        "Years of experience must be 50 or less."
+      );
+    }
+  }
+
+  resume.addEventListener("change", validateResume);
+  if (passingYear) {
+    passingYear.addEventListener("input", validatePassingYear);
+  }
+  if (yearsExperience) {
+    yearsExperience.addEventListener("input", validateYearsExperience);
+  }
+
+  form.addEventListener("submit", function (event) {
+    validateResume();
+    validatePassingYear();
+    validateYearsExperience();
     if (!form.checkValidity()) {
       event.preventDefault();
       form.reportValidity();
