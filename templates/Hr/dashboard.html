@@ -41,6 +41,7 @@
           {% endif %}
         </p>
         <p class="actions">
+          <a class="button" href="{% url 'Hr:job_applicants' job.pk %}">Applicants ({{ job.apply_count }})</a>
           <a class="button button-plain" href="{% url 'Hr:job_edit' job.pk %}">Edit</a>
           <form method="post" action="{% url 'Hr:job_delete' job.pk %}" class="inline-form" data-confirm="Delete this job post? Its applications will also be deleted.">
             {% csrf_token %}

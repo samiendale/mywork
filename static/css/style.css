@@ -321,8 +321,18 @@ main.container {
 }
 
 .job-card p,
-.application-card p {
+.application-card p,
+.applicant-card p {
   margin: 4px 0;
+}
+
+.applicant-card h3 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.applicant-card .detail-list {
+  margin: 8px 0 12px;
 }
 
 .muted {

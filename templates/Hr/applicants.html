@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Applicants – {{ job.title }} – MyWork{% endblock %}
+
+{% block content %}
+<p class="small"><a href="{% url 'Hr:dashboard' %}">&larr; Back to HR dashboard</a></p>
+
+<div class="page-head">
+  <div>
+    <h1>Applicants</h1>
+    <p class="muted">{{ job.title }} &middot; {{ job.company }} &middot; {{ job.location }}</p>
+  </div>
+  {% if job.is_open %}
+    <span class="badge">Open</span>
+  {% else %}
+    <span class="badge badge-closed">Closed</span>
+  {% endif %}
+</div>
+
+{% if applications %}
+  <section class="stats">
+    <div class="stat">
+      <span class="stat-number">{{ summary.total }}</span>
+      <span class="stat-label">Applicants</span>
+    </div>
+    <div class="stat">
+      <span class="stat-number">{{ summary.pending }}</span>
+      <span class="stat-label">Pending</span>
+    </div>
+    <div class="stat">
+      <span class="stat-number">{{ summary.selected }}</span>
+      <span class="stat-label">Selected</span>
+    </div>
+    <div class="stat">
+      <span class="stat-number">{{ summary.rejected }}</span>
+      <span class="stat-label">Removed</span>
+    </div>
+  </section>
+
+  <div class="job-list">
+    {% for application in applications %}
+      <article class="card applicant-card">
+        <div class="card-head">
+          <div>
+            <h3>{{ application.candidate.username }}</h3>
+            <p class="muted">{{ application.candidate.email }}</p>
+          </div>
+          <span class="badge badge-{{ application.status }}">{{ application.get_status_display }}</span>
+        </div>
+        <dl class="detail-list">
+          <div>
+            <dt>Passing year</dt>
+            <dd>{{ application.passing_year }}</dd>
+          </div>
+          <div>
+            <dt>Years of experience</dt>
+            <dd>{{ application.years_experience }}</dd>
+          </div>
+          <div>
+            <dt>Applied on</dt>
+            <dd>{{ application.applied_at|date:"M j, Y" }}</dd>
+          </div>
+        </dl>
+        <div class="actions">
+          <a class="button button-plain" href="{% url 'Hr:download_resume' application.pk %}">Download resume</a>
+          {% if application.status != 'selected' %}
+            <form method="post" action="{% url 'Hr:update_application_status' application.pk %}" class="inline-form">
+              {% csrf_token %}
+              <input type="hidden" name="status" value="selected">
+              <button type="submit" class="button">Select</button>
+            </form>
+          {% endif %}
+          {% if application.status != 'rejected' %}
+            <form method="post" action="{% url 'Hr:update_application_status' application.pk %}" class="inline-form" data-confirm="Remove this applicant? They will see the application as rejected.">
+              {% csrf_token %}
+              <input type="hidden" name="status" value="rejected">
+              <button type="submit" class="button button-plain">Remove</button>
+            </form>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <p>No applications for this job yet.</p>
+  </div>
+{% endif %}
+{% endblock %}
