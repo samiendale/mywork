@@ -3,6 +3,168 @@
 {% block title %}Admin dashboard – MyWork{% endblock %}
 
 {% block content %}
-<h1>Admin dashboard</h1>
-<p>Welcome, {{ user.username }}. Moderation tools will be added here in a later step.</p>
+<div class="page-head">
+  <div>
+    <h1>Admin dashboard</h1>
+    <p class="muted">Welcome, {{ user.username }}. Manage users, job posts and applications.</p>
+  </div>
+  <nav class="section-nav" aria-label="Admin sections">
+    <a href="#users">Users</a>
+    <a href="#jobs">Jobs</a>
+    <a href="#applications">Applications</a>
+  </nav>
+</div>
+
+<section class="stats">
+  <div class="stat">
+    <span class="stat-number">{{ stats.users }}</span>
+    <span class="stat-label">Users</span>
+  </div>
+  <div class="stat">
+    <span class="stat-number">{{ stats.hr }}</span>
+    <span class="stat-label">HR managers</span>
+  </div>
+  <div class="stat">
+    <span class="stat-number">{{ stats.jobs }}</span>
+    <span class="stat-label">Job posts</span>
+  </div>
+  <div class="stat">
+    <span class="stat-number">{{ stats.applications }}</span>
+    <span class="stat-label">Applications</span>
+  </div>
+</section>
+
+<section id="users">
+  <h2>Users</h2>
+  {% if users %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Joined</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+            <tr>
+              <td>{{ u.username }}{% if u == user %} <span class="muted">(you)</span>{% endif %}</td>
+              <td>{{ u.email|default:"—" }}</td>
+              <td>
+                {% if u.is_staff %}
+                  Admin
+                {% elif u.hrprofile %}
+                  HR &middot; {{ u.hrprofile.company }}
+                {% else %}
+                  Candidate
+                {% endif %}
+              </td>
+              <td>{{ u.date_joined|date:"M j, Y" }}</td>
+              <td>
+                {% if u == user or u.is_staff %}
+                  <span class="muted">Protected</span>
+                {% else %}
+                  <form method="post" action="{% url 'ADMIN:delete_user' u.pk %}" class="inline-form" data-confirm="Delete this user? Their applications will also be deleted.">
+                    {% csrf_token %}
+                    <button type="submit" class="button button-plain">Delete</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state"><p>No users found.</p></div>
+  {% endif %}
+</section>
+
+<section id="jobs">
+  <h2>Job posts</h2>
+  {% if jobs %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Company</th>
+            <th>Posted by</th>
+            <th>Deadline</th>
+            <th>Applications</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for job in jobs %}
+            <tr>
+              <td>{{ job.title }}</td>
+              <td>{{ job.company }}</td>
+              <td>{{ job.hr.username }}</td>
+              <td>
+                {{ job.deadline }}
+                {% if job.is_open %}
+                  <span class="badge">Open</span>
+                {% else %}
+                  <span class="badge badge-closed">Closed</span>
+                {% endif %}
+              </td>
+              <td>{{ job.apply_count }}</td>
+              <td>
+                <form method="post" action="{% url 'ADMIN:delete_job' job.pk %}" class="inline-form" data-confirm="Delete this job post? Its applications will also be deleted.">
+                  {% csrf_token %}
+                  <button type="submit" class="button button-plain">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state"><p>No job posts found.</p></div>
+  {% endif %}
+</section>
+
+<section id="applications">
+  <h2>Applications</h2>
+  {% if applications %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Candidate</th>
+            <th>Job</th>
+            <th>Company</th>
+            <th>Applied on</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for application in applications %}
+            <tr>
+              <td>{{ application.candidate.username }}</td>
+              <td>{{ application.job.title }}</td>
+              <td>{{ application.job.company }}</td>
+              <td>{{ application.applied_at|date:"M j, Y" }}</td>
+              <td><span class="badge badge-{{ application.status }}">{{ application.get_status_display }}</span></td>
+              <td>
+                <form method="post" action="{% url 'ADMIN:delete_application' application.pk %}" class="inline-form" data-confirm="Delete this application? This cannot be undone.">
+                  {% csrf_token %}
+                  <button type="submit" class="button button-plain">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state"><p>No applications found.</p></div>
+  {% endif %}
+</section>
 {% endblock %}

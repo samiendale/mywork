@@ -48,3 +48,9 @@ class Job(models.Model):
     @property
     def is_open(self):
         return self.deadline >= timezone.localdate()
+
+    def sync_apply_count(self):
+        count = self.applications.count()
+        if self.apply_count != count:
+            self.apply_count = count
+            self.save(update_fields=["apply_count"])
