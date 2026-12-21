@@ -12,7 +12,19 @@
     <div class="container header-inner">
       <a class="brand" href="{% url 'authuser:landing' %}">MyWork</a>
       <nav class="nav">
-        <a href="{% url 'authuser:landing' %}">Home</a>
+        {% if user.is_authenticated %}
+          <span class="nav-user">{{ user.username }}</span>
+          <a href="{% url 'authuser:dashboard' %}">Dashboard</a>
+          <form method="post" action="{% url 'authuser:logout' %}" class="logout-form">
+            {% csrf_token %}
+            <button type="submit" class="link-button">Log out</button>
+          </form>
+        {% else %}
+          <a href="{% url 'authuser:landing' %}">Home</a>
+          <a href="{% url 'authuser:register_candidate' %}">Candidate sign up</a>
+          <a href="{% url 'authuser:register_hr' %}">HR sign up</a>
+          <a href="{% url 'authuser:login' %}" data-open-login>Login</a>
+        {% endif %}
       </nav>
     </div>
   </header>
@@ -33,5 +45,6 @@
   <footer class="site-footer">
     <div class="container">MyWork – Online Job Portal</div>
   </footer>
+  <script src="{% static 'js/main.js' %}"></script>
 </body>
 </html>

@@ -2,10 +2,17 @@
 
 {% block title %}MyWork – Online Job Portal{% endblock %}
 
+{% block messages %}{% endblock %}
+
 {% block content %}
 <section class="hero">
   <h1>Find work. Post jobs. Manage hiring in one place.</h1>
   <p>MyWork connects job seekers with employers. Candidates search open positions and apply with a resume, while HR managers post vacancies and review applicants.</p>
+  <p class="hero-actions">
+    <a class="button" href="{% url 'authuser:register_candidate' %}">Register as candidate</a>
+    <a class="button" href="{% url 'authuser:register_hr' %}">Register as HR manager</a>
+    <a class="button button-plain" href="{% url 'authuser:login' %}" data-open-login>Login</a>
+  </p>
 </section>
 
 <section class="features">
@@ -34,4 +41,32 @@
     </ul>
   </div>
 </section>
+
+<div id="login-modal" class="modal" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="login-title">
+    <button type="button" class="modal-close" data-close-modal aria-label="Close">&times;</button>
+    <h2 id="login-title">Login</h2>
+    {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+          <p class="message {{ message.tags }}">{{ message }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+    <form method="post" action="{% url 'authuser:login' %}" class="form">
+      {% csrf_token %}
+      <p>
+        <label for="login-username">Username</label>
+        <input type="text" name="username" id="login-username" required>
+      </p>
+      <p>
+        <label for="login-password">Password</label>
+        <input type="password" name="password" id="login-password" required>
+      </p>
+      <p><button type="submit" class="button">Login</button></p>
+    </form>
+    <p class="small">New here? <a href="{% url 'authuser:register_candidate' %}">Register as candidate</a> or <a href="{% url 'authuser:register_hr' %}">as HR manager</a>.</p>
+  </div>
+</div>
 {% endblock %}

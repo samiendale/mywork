@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} – MyWork{% endblock %}
+
+{% block content %}
+<section class="form-section">
+  <h1>{{ title }}</h1>
+  <p>{{ intro }}</p>
+  <form method="post" id="register-form" class="form">
+    {% csrf_token %}
+    {% for field in form %}
+      <p>
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<span class="help">{{ field.help_text|safe }}</span>{% endif %}
+        {% for error in field.errors %}<span class="error">{{ error }}</span>{% endfor %}
+      </p>
+    {% endfor %}
+    {% for error in form.non_field_errors %}<p class="error">{{ error }}</p>{% endfor %}
+    <p><button type="submit" class="button">Create account</button></p>
+  </form>
+  <p class="small">Already have an account? <a href="{% url 'authuser:landing' %}?login=1">Login</a></p>
+</section>
+{% endblock %}
