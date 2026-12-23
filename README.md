@@ -56,13 +56,32 @@ in `docs/proposal.pdf`.
    python manage.py migrate
    ```
 
-5. Start the development server:
+5. Load the demo data (optional but recommended):
+
+   ```
+   python manage.py seed_data
+   ```
+
+6. Start the development server:
 
    ```
    python manage.py runserver
    ```
 
-6. Open http://127.0.0.1:8000/ in a browser.
+7. Open http://127.0.0.1:8000/ in a browser.
+
+### Demo accounts
+
+The `seed_data` command creates sample accounts, job posts and applications. It is
+safe to run more than once.
+
+| Role | Username | Password |
+| --- | --- | --- |
+| Administrator | `admin` | `Admin@12345` |
+| HR manager | `hr1`, `hr2` | `Hr@12345` |
+| Candidate | `candidate1`, `candidate2`, `candidate3` | `Cand@12345` |
+
+These passwords are for local development and grading only.
 
 ### Environment variables
 
