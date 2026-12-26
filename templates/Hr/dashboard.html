@@ -4,5 +4,53 @@
 
 {% block content %}
 <h1>HR dashboard</h1>
-<p>Welcome, {{ user.username }} ({{ user.hrprofile.company }}). Job post management will be added here in a later step.</p>
+<p>Welcome, {{ user.username }} ({{ user.hrprofile.company }}).</p>
+
+<section class="stats">
+  <div class="stat">
+    <span class="stat-number">{{ total_jobs }}</span>
+    <span class="stat-label">Job posts</span>
+  </div>
+  <div class="stat">
+    <span class="stat-number">{{ open_jobs }}</span>
+    <span class="stat-label">Open jobs</span>
+  </div>
+  <div class="stat">
+    <span class="stat-number">{{ total_applications }}</span>
+    <span class="stat-label">Applications received</span>
+  </div>
+</section>
+
+<p><a class="button" href="{% url 'Hr:job_create' %}">Post a new job</a></p>
+
+<h2>Your job posts</h2>
+
+{% if jobs %}
+  <div class="job-list">
+    {% for job in jobs %}
+      <article class="card job-card">
+        <h3>{{ job.title }}</h3>
+        <p class="muted">{{ job.company }} &middot; {{ job.location }}</p>
+        <p>Salary: {{ job.salary_low }} – {{ job.salary_high }}</p>
+        <p>Deadline: {{ job.deadline }} &middot; Applications: {{ job.apply_count }}</p>
+        <p>
+          {% if job.is_open %}
+            <span class="badge">Open</span>
+          {% else %}
+            <span class="badge badge-closed">Closed</span>
+          {% endif %}
+        </p>
+        <p class="actions">
+          <a class="button button-plain" href="{% url 'Hr:job_edit' job.pk %}">Edit</a>
+          <form method="post" action="{% url 'Hr:job_delete' job.pk %}" class="inline-form" data-confirm="Delete this job post? Its applications will also be deleted.">
+            {% csrf_token %}
+            <button type="submit" class="button button-plain">Delete</button>
+          </form>
+        </p>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <p>You have not posted any jobs yet. Use the button above to create your first job post.</p>
+{% endif %}
 {% endblock %}

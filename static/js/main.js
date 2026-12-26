@@ -1,6 +1,8 @@
 document.addEventListener("DOMContentLoaded", function () {
   setupLoginModal();
   setupRegistrationValidation();
+  setupJobFormValidation();
+  setupConfirmForms();
 });
 
 function setupLoginModal() {
@@ -82,5 +84,52 @@ function setupRegistrationValidation() {
       event.preventDefault();
       form.reportValidity();
     }
+  });
+}
+
+function setupJobFormValidation() {
+  var form = document.getElementById("job-form");
+  if (!form) {
+    return;
+  }
+
+  var salaryLow = form.querySelector("#id_salary_low");
+  var salaryHigh = form.querySelector("#id_salary_high");
+
+  if (!salaryLow || !salaryHigh) {
+    return;
+  }
+
+  salaryLow.addEventListener("input", function () {
+    salaryHigh.setCustomValidity("");
+  });
+
+  salaryHigh.addEventListener("input", function () {
+    salaryHigh.setCustomValidity("");
+  });
+
+  form.addEventListener("submit", function (event) {
+    if (Number(salaryHigh.value) < Number(salaryLow.value)) {
+      salaryHigh.setCustomValidity(
+        "Maximum salary must be greater than or equal to minimum salary."
+      );
+    } else {
+      salaryHigh.setCustomValidity("");
+    }
+
+    if (!form.checkValidity()) {
+      event.preventDefault();
+      form.reportValidity();
+    }
+  });
+}
+
+function setupConfirmForms() {
+  document.querySelectorAll("form[data-confirm]").forEach(function (form) {
+    form.addEventListener("submit", function (event) {
+      if (!window.confirm(form.getAttribute("data-confirm"))) {
+        event.preventDefault();
+      }
+    });
   });
 }

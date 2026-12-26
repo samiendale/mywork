@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} – MyWork{% endblock %}
+
+{% block content %}
+<section class="form-section">
+  <h1>{{ title }}</h1>
+  <form method="post" id="job-form" class="form">
+    {% csrf_token %}
+    {% for field in form %}
+      <p>
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<span class="help">{{ field.help_text|safe }}</span>{% endif %}
+        {% for error in field.errors %}<span class="error">{{ error }}</span>{% endfor %}
+      </p>
+    {% endfor %}
+    {% for error in form.non_field_errors %}<p class="error">{{ error }}</p>{% endfor %}
+    <p>
+      <button type="submit" class="button">{{ submit_label }}</button>
+      <a class="button button-plain" href="{% url 'Hr:dashboard' %}">Cancel</a>
+    </p>
+  </form>
+</section>
+{% endblock %}
