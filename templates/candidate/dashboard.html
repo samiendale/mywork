@@ -1,8 +1,54 @@
 {% extends "base.html" %}
 
-{% block title %}Candidate dashboard – MyWork{% endblock %}
+{% block title %}Browse jobs – MyWork{% endblock %}
 
 {% block content %}
-<h1>Candidate dashboard</h1>
-<p>Welcome, {{ user.username }}. The job feed will be added here in a later step.</p>
+<div class="page-head">
+  <div>
+    <h1>Open positions</h1>
+    <p class="muted">Welcome, {{ user.username }}. Find a role that fits you and apply with your resume.</p>
+  </div>
+</div>
+
+<form method="get" class="form search-form" role="search">
+  <input type="text" id="job-search" name="q" value="{{ query }}" placeholder="Search by title, company or location" aria-label="Search jobs">
+  <button type="submit" class="button">Search</button>
+  {% if query %}<a class="button button-plain" href="{% url 'candidate:dashboard' %}">Clear</a>{% endif %}
+</form>
+
+{% with total=jobs|length %}
+  {% if query %}
+    <p class="muted">{{ total }} result{{ total|pluralize }} for &ldquo;{{ query }}&rdquo;.</p>
+  {% else %}
+    <p class="muted">{{ total }} open job{{ total|pluralize }}.</p>
+  {% endif %}
+{% endwith %}
+
+{% if jobs %}
+  <div class="job-list">
+    {% for job in jobs %}
+      <article class="card job-card">
+        <div class="card-head">
+          <div>
+            <h3><a href="{% url 'candidate:job_detail' job.pk %}">{{ job.title }}</a></h3>
+            <p class="muted">{{ job.company }} &middot; {{ job.location }}</p>
+          </div>
+          {% if job.applied %}<span class="badge badge-applied">Applied</span>{% endif %}
+        </div>
+        <p>Salary: {{ job.salary_low }} – {{ job.salary_high }} &middot; Deadline: {{ job.deadline }}</p>
+        <p class="actions">
+          <a class="button button-plain" href="{% url 'candidate:job_detail' job.pk %}">View details</a>
+        </p>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    {% if query %}
+      <p>No jobs match &ldquo;{{ query }}&rdquo;. Try a different search or <a href="{% url 'candidate:dashboard' %}">browse all open jobs</a>.</p>
+    {% else %}
+      <p>There are no open jobs right now. Please check back later.</p>
+    {% endif %}
+  </div>
+{% endif %}
 {% endblock %}

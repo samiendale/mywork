@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}{{ job.title }} – MyWork{% endblock %}
+
+{% block content %}
+<p class="small"><a href="{% url 'candidate:dashboard' %}">&larr; Back to all jobs</a></p>
+
+<article class="card job-detail">
+  <div class="card-head">
+    <div>
+      <h1>{{ job.title }}</h1>
+      <p class="muted">{{ job.company }} &middot; {{ job.location }}</p>
+    </div>
+    {% if job.is_open %}
+      <span class="badge">Open</span>
+    {% else %}
+      <span class="badge badge-closed">Closed</span>
+    {% endif %}
+  </div>
+
+  <dl class="detail-list">
+    <div>
+      <dt>Salary</dt>
+      <dd>{{ job.salary_low }} – {{ job.salary_high }}</dd>
+    </div>
+    <div>
+      <dt>Application deadline</dt>
+      <dd>{{ job.deadline }}</dd>
+    </div>
+    <div>
+      <dt>Posted</dt>
+      <dd>{{ job.created_at|date:"M j, Y" }}</dd>
+    </div>
+  </dl>
+
+  <h2>Job description</h2>
+  <div class="job-description">{{ job.description|linebreaks }}</div>
+</article>
+
+<p><a class="button button-plain" href="{% url 'candidate:dashboard' %}">Browse more jobs</a></p>
+{% endblock %}

@@ -347,6 +347,87 @@ main.container {
   margin: 0;
 }
 
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.page-head h1 {
+  margin-bottom: 4px;
+}
+
+.search-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 8px;
+}
+
+.search-form input[type="text"] {
+  flex: 1 1 240px;
+  width: auto;
+}
+
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-head h1,
+.card-head h3 {
+  margin: 0 0 4px;
+}
+
+.badge-applied {
+  border-color: #1a4fa0;
+  color: #1a4fa0;
+  background-color: #f2f7ff;
+}
+
+.empty-state {
+  padding: 20px;
+  border: 1px dashed #aaaaaa;
+  border-radius: 3px;
+  background-color: #fafafa;
+}
+
+.empty-state p {
+  margin: 0;
+}
+
+.detail-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin: 16px 0;
+}
+
+.detail-list dt {
+  font-size: 13px;
+  color: #555555;
+}
+
+.detail-list dd {
+  margin: 2px 0 0;
+  font-weight: bold;
+}
+
+.job-detail h2 {
+  margin: 24px 0 8px;
+  font-size: 20px;
+}
+
+.job-description p:first-child {
+  margin-top: 0;
+}
+
 @media (max-width: 600px) {
   h1 {
     font-size: 24px;
