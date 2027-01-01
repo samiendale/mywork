@@ -204,6 +204,13 @@ main.container {
   resize: vertical;
 }
 
+.form input[type="file"] {
+  width: 100%;
+  padding: 6px 0;
+  font-family: inherit;
+  font-size: 15px;
+}
+
 .help {
   display: block;
   font-size: 13px;
@@ -307,12 +314,14 @@ main.container {
   gap: 12px;
 }
 
-.job-card h3 {
+.job-card h3,
+.application-card h3 {
   margin: 0 0 4px;
   font-size: 18px;
 }
 
-.job-card p {
+.job-card p,
+.application-card p {
   margin: 4px 0;
 }
 
@@ -426,6 +435,37 @@ main.container {
 
 .job-description p:first-child {
   margin-top: 0;
+}
+
+.apply-panel {
+  margin-top: 16px;
+}
+
+.apply-panel h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.apply-panel p {
+  margin: 8px 0;
+}
+
+.badge-pending {
+  border-color: #a05a00;
+  color: #a05a00;
+  background-color: #fff8e6;
+}
+
+.badge-selected {
+  border-color: #2e7d32;
+  color: #2e7d32;
+  background-color: #f4fff4;
+}
+
+.badge-rejected {
+  border-color: #b00000;
+  color: #b00000;
+  background-color: #fff5f5;
 }
 
 @media (max-width: 600px) {

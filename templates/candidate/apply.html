@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Apply – {{ job.title }} – MyWork{% endblock %}
+
+{% block content %}
+<p class="small"><a href="{% url 'candidate:job_detail' job.pk %}">&larr; Back to job details</a></p>
+
+<section class="form-section">
+  <h1>Apply for {{ job.title }}</h1>
+  <p class="muted">{{ job.company }} &middot; {{ job.location }} &middot; Deadline: {{ job.deadline }}</p>
+
+  <form method="post" id="apply-form" enctype="multipart/form-data" class="form">
+    {% csrf_token %}
+    {% for field in form %}
+      <p>
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<span class="help">{{ field.help_text|safe }}</span>{% endif %}
+        {% for error in field.errors %}<span class="error">{{ error }}</span>{% endfor %}
+      </p>
+    {% endfor %}
+    {% for error in form.non_field_errors %}<p class="error">{{ error }}</p>{% endfor %}
+    <p class="actions">
+      <button type="submit" class="button">Submit application</button>
+      <a class="button button-plain" href="{% url 'candidate:job_detail' job.pk %}">Cancel</a>
+    </p>
+  </form>
+</section>
+{% endblock %}

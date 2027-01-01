@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}My applications – MyWork{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>My applications</h1>
+    <p class="muted">Track the status of every job you have applied for.</p>
+  </div>
+  <a class="button button-plain" href="{% url 'candidate:dashboard' %}">Browse jobs</a>
+</div>
+
+{% if applications %}
+  <section class="stats">
+    <div class="stat">
+      <span class="stat-number">{{ summary.total }}</span>
+      <span class="stat-label">Applications</span>
+    </div>
+    <div class="stat">
+      <span class="stat-number">{{ summary.pending }}</span>
+      <span class="stat-label">Pending</span>
+    </div>
+    <div class="stat">
+      <span class="stat-number">{{ summary.selected }}</span>
+      <span class="stat-label">Selected</span>
+    </div>
+    <div class="stat">
+      <span class="stat-number">{{ summary.rejected }}</span>
+      <span class="stat-label">Rejected</span>
+    </div>
+  </section>
+
+  <div class="job-list">
+    {% for application in applications %}
+      <article class="card application-card">
+        <div class="card-head">
+          <div>
+            <h3><a href="{% url 'candidate:job_detail' application.job.pk %}">{{ application.job.title }}</a></h3>
+            <p class="muted">{{ application.job.company }} &middot; {{ application.job.location }}</p>
+          </div>
+          <span class="badge badge-{{ application.status }}">{{ application.get_status_display }}</span>
+        </div>
+        <p class="muted">Applied on {{ application.applied_at|date:"M j, Y" }} &middot; Job deadline: {{ application.job.deadline }}</p>
+        <p class="actions">
+          <a class="button button-plain" href="{% url 'candidate:job_detail' application.job.pk %}">View job</a>
+        </p>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <p>You have not applied for any jobs yet. <a href="{% url 'candidate:dashboard' %}">Browse open positions</a> to get started.</p>
+  </div>
+{% endif %}
+{% endblock %}

@@ -13,8 +13,15 @@
       <a class="brand" href="{% url 'authuser:landing' %}">MyWork</a>
       <nav class="nav">
         {% if user.is_authenticated %}
+          {% if user.is_staff %}
+            <a href="{% url 'ADMIN:dashboard' %}">Admin dashboard</a>
+          {% elif user.hrprofile %}
+            <a href="{% url 'Hr:dashboard' %}">HR dashboard</a>
+          {% else %}
+            <a href="{% url 'candidate:dashboard' %}">Browse jobs</a>
+            <a href="{% url 'candidate:my_applications' %}">My applications</a>
+          {% endif %}
           <span class="nav-user">{{ user.username }}</span>
-          <a href="{% url 'authuser:dashboard' %}">Dashboard</a>
           <form method="post" action="{% url 'authuser:logout' %}" class="logout-form">
             {% csrf_token %}
             <button type="submit" class="link-button">Log out</button>

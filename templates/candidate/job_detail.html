@@ -37,5 +37,19 @@
   <div class="job-description">{{ job.description|linebreaks }}</div>
 </article>
 
+<section class="card apply-panel">
+  <h2>Apply for this job</h2>
+  {% if application %}
+    <p>You applied on {{ application.applied_at|date:"M j, Y" }}.</p>
+    <p>Status: <span class="badge badge-{{ application.status }}">{{ application.get_status_display }}</span></p>
+    <p class="small"><a href="{% url 'candidate:my_applications' %}">View all my applications</a></p>
+  {% elif job.is_open %}
+    <p>Submit your resume and a few details to apply. The employer will review your application.</p>
+    <p><a class="button" href="{% url 'candidate:apply' job.pk %}">Apply now</a></p>
+  {% else %}
+    <p class="muted">Applications for this job are closed.</p>
+  {% endif %}
+</section>
+
 <p><a class="button button-plain" href="{% url 'candidate:dashboard' %}">Browse more jobs</a></p>
 {% endblock %}
